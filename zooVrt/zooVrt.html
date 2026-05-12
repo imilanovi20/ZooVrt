@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoo Vrt Split — Sustav upravljanja</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="animal-icon">🦌</span>
+    <h1>Zoo Vrt Split</h1>
+    <p>Sustav upravljanja</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Pregled</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="icon">📊</span> Nadzorna ploča
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Životinjski fond</div>
+    <div class="nav-item" data-page="fond" onclick="showPage('fond')">
+      <span class="icon">🐾</span> Stanje fonda
+    </div>
+    <div class="nav-item" data-page="transakcije" onclick="showPage('transakcije')">
+      <span class="icon">🔄</span> Nabava / Prodaja / Okoti
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Veterina</div>
+    <div class="nav-item" data-page="zdravlje" onclick="showPage('zdravlje')">
+      <span class="icon">🏥</span> Zdravstveni kartoni
+    </div>
+    <div class="nav-item" data-page="mjere" onclick="showPage('mjere')">
+      <span class="icon">📋</span> Nadređene mjere
+    </div>
+    <div class="nav-item" data-page="inspekcija" onclick="showPage('inspekcija')">
+      <span class="icon">🔍</span> Inspekcije
+    </div>
+    <div class="nav-item" data-page="vet-nalazi" onclick="showPage('vet-nalazi')">
+      <span class="icon">🔬</span> Vet. zavod nalazi
+    </div>
+    <div class="nav-item" data-page="lijekovi" onclick="showPage('lijekovi')">
+      <span class="icon">💊</span> Lijekovi i vitamini
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Prehrana</div>
+    <div class="nav-item" data-page="ishrana" onclick="showPage('ishrana')">
+      <span class="icon">🌾</span> Tablica ishrane
+    </div>
+    <div class="nav-item" data-page="nabava-hrane" onclick="showPage('nabava-hrane')">
+      <span class="icon">🛒</span> Nabava hrane
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Infrastruktura</div>
+    <div class="nav-item" data-page="nastambe" onclick="showPage('nastambe')">
+      <span class="icon">🏠</span> Nastambe i ispusti
+    </div>
+    <div class="nav-item" data-page="ddd" onclick="showPage('ddd')">
+      <span class="icon">🧪</span> Dezinfekcija (DDD)
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Vanjski odnosi</div>
+    <div class="nav-item" data-page="suradnja" onclick="showPage('suradnja')">
+      <span class="icon">🤝</span> Suradnja Zoo vrtova
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Nadzorna ploča</div>
+    <div class="topbar-date" id="topbar-date"></div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard" data-title="Nadzorna ploča">
+    <div class="section-header">
+      <h2>🌿 Dobrodošli u sustav Zoo Vrta Split</h2>
+      <p>Pregled ključnih pokazatelja i upozorenja</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🐾</div>
+        <div class="stat-value" id="stat-ukupno">0</div>
+        <div class="stat-label">Ukupno životinja</div>
+      </div>
+      <div class="stat-card zlatna">
+        <div class="stat-icon">🦎</div>
+        <div class="stat-value" id="stat-vrste">0</div>
+        <div class="stat-label">Vrsta / pasmina</div>
+      </div>
+      <div class="stat-card crvena">
+        <div class="stat-icon">💀</div>
+        <div class="stat-value" id="stat-uginuca">0</div>
+        <div class="stat-label">Uginuća (evidentirano)</div>
+      </div>
+      <div class="stat-card plava">
+        <div class="stat-icon">🏠</div>
+        <div class="stat-value" id="stat-nastambe">0</div>
+        <div class="stat-label">Nastambi</div>
+      </div>
+    </div>
+
+    <div id="dashboard-alerts" style="margin-bottom:20px"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><h3>📈 Raspodjela fonda po vrstama</h3></div>
+        <div class="card-body" id="dash-vrste-bar"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>🔄 Zadnje transakcije</h3></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Datum</th><th>Tip</th><th>Vrsta</th><th>Partner</th><th>Napomena</th></tr></thead>
+              <tbody id="dash-transakcije"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOND ŽIVOTINJA ===== -->
+  <div class="page" id="page-fond" data-title="Stanje životinjskog fonda">
+    <div class="section-header">
+      <h2>🐾 Životinjski fond</h2>
+      <p>Evidencija svih životinja sa serijskim brojevima</p>
+    </div>
+    <div class="toolbar">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Pretraži po vrsti, serijskom broju..." oninput="renderFond(this.value.toLowerCase())">
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-success" onclick="openModal('modal-nova-zivotinja');populateNastambeOptions()">➕ Nova životinja</button>
+        <button class="btn btn-secondary" onclick="exportToCSV(DB.zivotinje,'fond.csv')">📥 Export CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Serijski br.</th><th>Vrsta</th><th>Pasmina/Sorta</th><th>Spol</th><th>Datum rođenja</th><th>Nastamba</th><th>Status</th><th>Akcije</th></tr></thead>
+          <tbody id="fond-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRANSAKCIJE ===== -->
+  <div class="page" id="page-transakcije" data-title="Nabava / Prodaja / Uginuća / Okoti">
+    <div class="section-header">
+      <h2>🔄 Kretanje fonda</h2>
+      <p>Nabava, prodaja, okoti i uginuća</p>
+    </div>
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="renderTransakcije()">Sve</button>
+        <button class="btn btn-success" onclick="renderTransakcije('Nabava')">🟢 Nabava</button>
+        <button class="btn btn-warning" onclick="renderTransakcije('Prodaja')">🟡 Prodaja</button>
+        <button class="btn btn-danger" onclick="renderTransakcije('Uginuće')">🔴 Uginuće</button>
+        <button class="btn btn-info" onclick="renderTransakcije('Okot')">🔵 Okot</button>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-transakcija')">➕ Nova transakcija</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Tip</th><th>Vrsta</th><th>Kom</th><th>Partner</th><th>Iznos</th><th>Napomena</th><th></th></tr></thead>
+          <tbody id="transakcije-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ZDRAVLJE ===== -->
+  <div class="page" id="page-zdravlje" data-title="Zdravstveni kartoni">
+    <div class="section-header">
+      <h2>🏥 Zdravstveni kartoni i liječenje</h2>
+      <p>Pregledi, cjepljenja, liječenje i dnevno praćenje stanja</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'tab-zdravlje')">📋 Zdravstveni kartoni</div>
+      <div class="tab" onclick="switchTab(this,'tab-dnevno')">📆 Dnevno stanje</div>
+    </div>
+
+    <div id="tab-zdravlje">
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--siva-srednja)">Svi zdravstveni zapisi po životinjama</span>
+        <button class="btn btn-primary" onclick="openModal('modal-novi-zdravlje');populateZivotinjeSelect('zz-zivotinja')">➕ Novi zapis</button>
+      </div>
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Datum</th><th>Životinja</th><th>Tip</th><th>Dijagnoza</th><th>Terapija</th><th>Veterinar</th><th>Sljedeći pregled</th><th></th></tr></thead>
+            <tbody id="zdravlje-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-dnevno" style="display:none">
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--siva-srednja)">Dnevno praćenje zdravstvenog stanja</span>
+        <button class="btn btn-primary" onclick="openModal('modal-novo-dnevno-stanje');populateZivotinjeSelect('ds-zivotinja')">➕ Unesi dnevno stanje</button>
+      </div>
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Datum</th><th>Životinja</th><th>Prehrana</th><th>Aktivnost</th><th>Ponašanje</th><th>Temperatura</th><th>Napomena</th><th></th></tr></thead>
+            <tbody id="dnevno-stanje-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MJERE ===== -->
+  <div class="page" id="page-mjere" data-title="Nadređene mjere">
+    <div class="section-header">
+      <h2>📋 Nadređene mjere praćenja zdravlja</h2>
+      <p>Godišnji plan zdravstvenih i zaštitnih mjera po skupinama životinja</p>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:13px;color:var(--siva-srednja)">Definiranje i praćenje rokova mjera</span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-mjera')">➕ Nova mjera</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Naziv mjere</th><th>Vrsta životinja</th><th>Zadnja provedba</th><th>Period</th><th>Sljedeći rok</th><th>Opis</th><th>Akcije</th></tr></thead>
+          <tbody id="mjere-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INSPEKCIJA ===== -->
+  <div class="page" id="page-inspekcija" data-title="Inspekcije">
+    <div class="section-header">
+      <h2>🔍 Inspekcije i kontrole</h2>
+      <p>Veterinarska inspekcija, Ministarstvo poljoprivrede, Ministarstvo zaštite okoliša, Zavod za javno zdravstvo</p>
+    </div>
+    <div class="toolbar">
+      <span></span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-inspekcija')">➕ Nova inspekcija</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Tip inspekcije</th><th>Inspektor</th><th>Ustanova</th><th>Nalaz</th><th>Dokument br.</th><th>Napomena</th><th></th></tr></thead>
+          <tbody id="inspekcija-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VET NALAZI ===== -->
+  <div class="page" id="page-vet-nalazi" data-title="Veterinarski zavod nalazi">
+    <div class="section-header">
+      <h2>🔬 Nalazi Veterinarskog zavoda</h2>
+      <p>Obdukcijski nalazi, laboratorijski nalazi i analize</p>
+    </div>
+    <div class="toolbar">
+      <span></span>
+      <button class="btn btn-primary" onclick="openModal('modal-novi-vet-nalaz')">➕ Novi nalaz</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Vrsta pretrage</th><th>Životinja</th><th>Laboratorij</th><th>Nalaz/Zaključak</th><th>Dokument br.</th><th>Napomena</th><th></th></tr></thead>
+          <tbody id="vet-nalazi-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LIJEKOVI ===== -->
+  <div class="page" id="page-lijekovi" data-title="Lijekovi i vitaminski dodaci">
+    <div class="section-header">
+      <h2>💊 Lijekovi i vitaminski dodaci</h2>
+      <p>Evidencija nabave (Medica, Vetero, i dr.) s rokovima trajanja</p>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:13px;color:var(--siva-srednja)">🔴 = ističe / isteklo &nbsp;|&nbsp; 🟡 = uskoro &nbsp;|&nbsp; 🟢 = uredna zaliha</span>
+      <button class="btn btn-primary" onclick="openModal('modal-novi-lijek')">➕ Nova nabava</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum nabave</th><th>Naziv</th><th>Količina</th><th>Dobavljač</th><th>Račun</th><th>Rok trajanja</th><th>Napomena</th><th></th></tr></thead>
+          <tbody id="lijekovi-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ISHRANA ===== -->
+  <div class="page" id="page-ishrana" data-title="Tablica ishrane životinja">
+    <div class="section-header">
+      <h2>🌾 Tablica ishrane po vrstama</h2>
+      <p>Dnevni jelovnik za svaku skupinu životinja</p>
+    </div>
+    <div class="toolbar">
+      <span></span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-ishrana')">➕ Dodaj vrstu</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Vrsta životinja</th><th>Jutarnji obrok</th><th>Podnevni obrok</th><th>Večernji obrok</th><th>Dnevna kol.</th><th>Napomena</th><th>Akcije</th></tr></thead>
+          <tbody id="ishrana-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NABAVA HRANE ===== -->
+  <div class="page" id="page-nabava-hrane" data-title="Nabava hrane">
+    <div class="section-header">
+      <h2>🛒 Nabava hrane</h2>
+      <p>Evidencija svih nabava hrane za životinje</p>
+    </div>
+    <div class="toolbar">
+      <div class="alert alert-info" style="margin:0;flex:1">💰 Ukupna vrijednost nabave: <strong id="nabava-hrane-ukupno">0 €</strong></div>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-nabava-hrane')">➕ Nova nabava</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Artikl</th><th>Količina</th><th>Cijena</th><th>Dobavljač</th><th>Račun</th><th>Napomena</th><th></th></tr></thead>
+          <tbody id="nabava-hrane-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DDD ===== -->
+  <div class="page" id="page-ddd" data-title="Dezinfekcija, dezinsekcija i deratizacija">
+    <div class="section-header">
+      <h2>🧪 Dezinfekcija, dezinsekcija i deratizacija</h2>
+      <p>Praćenje DDD mjera s rokovima ponavljanja</p>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:13px;color:var(--siva-srednja)">npr. zaštita od komaraca svakih 20 dana</span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-ddd')">➕ Nova DDD mjera</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Tip</th><th>Provoditelj</th><th>Nastambe</th><th>Sredstvo</th><th>Sljedeći rok</th><th>Dokument</th><th></th></tr></thead>
+          <tbody id="ddd-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NASTAMBE ===== -->
+  <div class="page" id="page-nastambe" data-title="Nastambe i ispusti">
+    <div class="section-header">
+      <h2>🏠 Nastambe i ispusti</h2>
+      <p>Evidencija prostora, stanja i kapaciteta</p>
+    </div>
+    <div class="toolbar">
+      <span></span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-nastamba')">➕ Nova nastamba</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Naziv</th><th>Namjena</th><th>Površina</th><th>Kapacitet</th><th>Status</th><th>Zadnji pregled</th><th>Napomena</th><th>Akcije</th></tr></thead>
+          <tbody id="nastambe-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SURADNJA ===== -->
+  <div class="page" id="page-suradnja" data-title="Suradnja sa Zoo vrtovima">
+    <div class="section-header">
+      <h2>🤝 Suradnja sa Zoo vrtovima</h2>
+      <p>Razmjena životinja, genetski programi, stručna suradnja</p>
+    </div>
+    <div class="toolbar">
+      <span></span>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-suradnja')">➕ Nova suradnja</button>
+    </div>
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Datum</th><th>Zoo vrt</th><th>Tip suradnje</th><th>Opis</th><th>Kontakt</th><th>Status</th><th></th></tr></thead>
+          <tbody id="suradnja-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+
+<!-- ========================= MODALI ========================= -->
+
+<!-- Modal: Nova životinja -->
+<div class="modal-overlay" id="modal-nova-zivotinja">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>➕ Nova životinja — Nabava</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-zivotinja')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Serijski broj *</label>
+          <input id="nova-serBroj" placeholder="npr. HR-DAL-2025-001">
+        </div>
+        <div class="form-group">
+          <label>Vrsta *</label>
+          <input id="nova-vrsta" placeholder="npr. Magarac, Ovca, Koza...">
+        </div>
+        <div class="form-group">
+          <label>Pasmina / Sorta</label>
+          <input id="nova-sorta" placeholder="npr. Dalmatinski magarac">
+        </div>
+        <div class="form-group">
+          <label>Spol</label>
+          <select id="nova-spol">
+            <option value="M">♂ Muško</option>
+            <option value="Ž">♀ Žensko</option>
+            <option value="?">Nepoznato</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Datum rođenja</label>
+          <input id="nova-datumRodenja" type="date">
+        </div>
+        <div class="form-group">
+          <label>Datum nabave</label>
+          <input id="nova-datumNabave" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Izvor nabave / Uzgajivač</label>
+          <input id="nova-izvorNabave" placeholder="Ime i prezime/tvrtka, mjesto">
+        </div>
+        <div class="form-group">
+          <label>Nastamba</label>
+          <input id="nova-nastamba" placeholder="npr. Paddock A">
+        </div>
+        <div class="form-group">
+          <label>Težina (kg)</label>
+          <input id="nova-tezina" type="number" placeholder="0">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="nova-napomena" rows="2" placeholder="Posebne napomene..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-zivotinja')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaZivotinja()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit životinja -->
+<div class="modal-overlay" id="modal-edit-zivotinja">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Uredi podatke životinje</h3>
+      <button class="modal-close" onclick="closeModal('modal-edit-zivotinja')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Serijski broj</label>
+          <input id="edit-serBroj">
+        </div>
+        <div class="form-group">
+          <label>Vrsta</label>
+          <input id="edit-vrsta">
+        </div>
+        <div class="form-group">
+          <label>Pasmina / Sorta</label>
+          <input id="edit-sorta">
+        </div>
+        <div class="form-group">
+          <label>Spol</label>
+          <select id="edit-spol">
+            <option value="M">♂ Muško</option>
+            <option value="Ž">♀ Žensko</option>
+            <option value="?">Nepoznato</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Datum rođenja</label>
+          <input id="edit-datumRodenja" type="date">
+        </div>
+        <div class="form-group">
+          <label>Datum nabave</label>
+          <input id="edit-datumNabave" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Izvor nabave</label>
+          <input id="edit-izvorNabave">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="edit-status">
+            <option value="Aktivan">Aktivan</option>
+            <option value="Prodano">Prodano</option>
+            <option value="Uginulo">Uginulo</option>
+            <option value="Posuđeno">Posuđeno</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nastamba</label>
+          <input id="edit-nastamba">
+        </div>
+        <div class="form-group">
+          <label>Težina (kg)</label>
+          <input id="edit-tezina" type="number">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="edit-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-zivotinja')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveEditZivotinja()">💾 Spremi izmjene</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ručna izmjena broja -->
+<div class="modal-overlay" id="modal-manual-edit">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>🔢 Ručna izmjena statusa</h3>
+      <button class="modal-close" onclick="closeModal('modal-manual-edit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="manual-id">
+      <div class="alert alert-info" id="manual-info" style="margin-bottom:16px"></div>
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Novi status</label>
+          <select id="manual-status">
+            <option value="Aktivan">Aktivan</option>
+            <option value="Prodano">Prodano</option>
+            <option value="Uginulo">Uginulo</option>
+            <option value="Posuđeno">Posuđeno</option>
+            <option value="Karantena">Karantena</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena o promjeni</label>
+          <textarea id="manual-napomena" rows="3" placeholder="Razlog promjene statusa..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-manual-edit')">Odustani</button>
+      <button class="btn btn-warning" onclick="saveManualEdit()">💾 Spremi promjenu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova transakcija -->
+<div class="modal-overlay" id="modal-nova-transakcija">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔄 Nova transakcija</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-transakcija')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="tr-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Tip</label>
+          <select id="tr-tip">
+            <option>Nabava</option>
+            <option>Prodaja</option>
+            <option>Uginuće</option>
+            <option>Okot</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vrsta životinje</label>
+          <input id="tr-vrsta" placeholder="npr. Magarac">
+        </div>
+        <div class="form-group">
+          <label>Broj grla / kom</label>
+          <input id="tr-kolicina" type="number" value="1" min="1">
+        </div>
+        <div class="form-group">
+          <label>Partner / Uzgajivač</label>
+          <input id="tr-partner" placeholder="Ime, ustanova...">
+        </div>
+        <div class="form-group">
+          <label>Iznos (€)</label>
+          <input id="tr-iznos" type="number" value="0" placeholder="0">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="tr-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-transakcija')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaTransakcija()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novi zdravstveni zapis -->
+<div class="modal-overlay" id="modal-novi-zdravlje">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🏥 Novi zdravstveni zapis</h3>
+      <button class="modal-close" onclick="closeModal('modal-novi-zdravlje')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="zz-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Životinja</label>
+          <select id="zz-zivotinja"></select>
+        </div>
+        <div class="form-group">
+          <label>Tip pregleda</label>
+          <select id="zz-tip">
+            <option>Pregled</option>
+            <option>Cijepljenje</option>
+            <option>Liječenje</option>
+            <option>Obdukcija</option>
+            <option>Karantena</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Veterinar</label>
+          <input id="zz-veterinar" placeholder="dr. Ime Prezime">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Dijagnoza / Nalaz</label>
+          <input id="zz-dijagnoza" placeholder="Dijagnoza ili nalaz pregleda">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Terapija / Tretman</label>
+          <input id="zz-terapija" placeholder="Lijekovi, doze, trajanje...">
+        </div>
+        <div class="form-group">
+          <label>Trošak (€)</label>
+          <input id="zz-trosak" type="number" value="0">
+        </div>
+        <div class="form-group">
+          <label>Sljedeći pregled</label>
+          <input id="zz-sljedeci" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="zz-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-novi-zdravlje')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveZdravstveniZapis()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Dnevno stanje -->
+<div class="modal-overlay" id="modal-novo-dnevno-stanje">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📆 Dnevno zdravstveno stanje</h3>
+      <button class="modal-close" onclick="closeModal('modal-novo-dnevno-stanje')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="ds-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Životinja</label>
+          <select id="ds-zivotinja"></select>
+        </div>
+        <div class="form-group">
+          <label>Prehrana</label>
+          <select id="ds-prehrana">
+            <option>Normalna</option>
+            <option>Smanjena</option>
+            <option>Odbija hranu</option>
+            <option>Pojačana</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Aktivnost</label>
+          <select id="ds-aktivnost">
+            <option>Normalna</option>
+            <option>Smanjena</option>
+            <option>Letargija</option>
+            <option>Pojačana</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ponašanje</label>
+          <select id="ds-ponasanje">
+            <option>Miran</option>
+            <option>Povučena</option>
+            <option>Uznemirena</option>
+            <option>Agresivna</option>
+            <option>Normalno</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tjelesna temperatura (°C)</label>
+          <input id="ds-temp" type="number" step="0.1" value="38.5">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="ds-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-novo-dnevno-stanje')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveDnevnoStanje()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova mjera -->
+<div class="modal-overlay" id="modal-nova-mjera">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 Nova nadređena mjera</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-mjera')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Naziv mjere *</label>
+          <input id="mj-naziv" placeholder="npr. Godišnje cijepljenje - koze">
+        </div>
+        <div class="form-group">
+          <label>Vrsta životinja</label>
+          <input id="mj-vrsta" placeholder="npr. Ovca, Sve...">
+        </div>
+        <div class="form-group">
+          <label>Period ponavljanja (dani)</label>
+          <input id="mj-period" type="number" value="365" placeholder="365">
+        </div>
+        <div class="form-group">
+          <label>Rok provedbe</label>
+          <input id="mj-rok" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Opis mjere</label>
+          <textarea id="mj-opis" rows="3" placeholder="Detaljan opis mjere, sredstva, protokol..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-mjera')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaMjera()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova inspekcija -->
+<div class="modal-overlay" id="modal-nova-inspekcija">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔍 Nova inspekcija / kontrola</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-inspekcija')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="ins-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Tip inspekcije</label>
+          <select id="ins-tip">
+            <option>Veterinarska inspekcija</option>
+            <option>Inspekcija MZO</option>
+            <option>Inspekcija MPPEI</option>
+            <option>Zavod za javno zdravstvo</option>
+            <option>Unutarnja kontrola</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Inspektor</label>
+          <input id="ins-inspektor" placeholder="Ime i prezime inspektora">
+        </div>
+        <div class="form-group">
+          <label>Ustanova</label>
+          <input id="ins-ustanova" placeholder="Ime ustanove / ministarstva">
+        </div>
+        <div class="form-group">
+          <label>Nalaz</label>
+          <select id="ins-nalaz">
+            <option>Pozitivan</option>
+            <option>Uvjetno pozitivan</option>
+            <option>Negativan</option>
+            <option>U obradi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Broj dokumenta</label>
+          <input id="ins-dokument" placeholder="Broj rješenja/protokola">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena / Preporuke</label>
+          <textarea id="ins-napomena" rows="3" placeholder="Bilješke s inspekcije, preporuke..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-inspekcija')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaInspekcija()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit ishrana -->
+<div class="modal-overlay" id="modal-edit-ishrana">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Uredi tablicu ishrane</h3>
+      <button class="modal-close" onclick="closeModal('modal-edit-ishrana')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ish-idx">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Vrsta životinja</label>
+          <input id="ish-vrsta">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Jutarnji obrok</label>
+          <input id="ish-jutro">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Podnevni obrok</label>
+          <input id="ish-podne">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Večernji obrok</label>
+          <input id="ish-vecer">
+        </div>
+        <div class="form-group">
+          <label>Dnevna količina</label>
+          <input id="ish-kolicina">
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input id="ish-napomena">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-ishrana')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveEditIshrana()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova ishrana -->
+<div class="modal-overlay" id="modal-nova-ishrana">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🌾 Nova vrsta u tablici ishrane</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-ishrana')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Vrsta životinja</label>
+          <input id="nova-ish-vrsta" placeholder="npr. Magarac">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Jutarnji obrok</label>
+          <input id="nova-ish-jutro" placeholder="Opis jutarnjeg obroka">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Podnevni obrok</label>
+          <input id="nova-ish-podne" placeholder="Opis podnevnog obroka">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Večernji obrok</label>
+          <input id="nova-ish-vecer" placeholder="Opis večernjeg obroka">
+        </div>
+        <div class="form-group">
+          <label>Dnevna količina</label>
+          <input id="nova-ish-kolicina" placeholder="npr. 5 kg">
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input id="nova-ish-napomena">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-ishrana')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaIshrana()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova nabava hrane -->
+<div class="modal-overlay" id="modal-nova-nabava-hrane">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🛒 Nova nabava hrane</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-nabava-hrane')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="nh-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Artikl</label>
+          <input id="nh-artikl" placeholder="Naziv artikla">
+        </div>
+        <div class="form-group">
+          <label>Količina</label>
+          <input id="nh-kolicina" placeholder="npr. 500 kg, 10 vreća">
+        </div>
+        <div class="form-group">
+          <label>Cijena (€)</label>
+          <input id="nh-cijena" type="number" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Dobavljač</label>
+          <input id="nh-dobavljac" placeholder="Naziv dobavljača">
+        </div>
+        <div class="form-group">
+          <label>Broj računa</label>
+          <input id="nh-racun" placeholder="R-2025-XXXX">
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input id="nh-napomena">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-nabava-hrane')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaNabavaHrane()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova DDD -->
+<div class="modal-overlay" id="modal-nova-ddd">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🧪 Nova DDD mjera</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-ddd')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="ddd-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Tip</label>
+          <select id="ddd-tip">
+            <option>Dezinfekcija</option>
+            <option>Dezinsekcija</option>
+            <option>Deratizacija</option>
+            <option>Zaštita od insekata</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Provoditelj</label>
+          <input id="ddd-provoditelj" placeholder="DDD firma / djelatnik">
+        </div>
+        <div class="form-group">
+          <label>Nastambe / lokacije</label>
+          <input id="ddd-nastambe" placeholder="Sve nastambe, Paddock A...">
+        </div>
+        <div class="form-group">
+          <label>Sredstvo / Preparat</label>
+          <input id="ddd-sredstvo" placeholder="Naziv preparata, koncentracija">
+        </div>
+        <div class="form-group">
+          <label>Sljedeći tretman</label>
+          <input id="ddd-sljedeci" type="date">
+        </div>
+        <div class="form-group">
+          <label>Broj dokumenta</label>
+          <input id="ddd-dokument" placeholder="DDD-2025-XXX">
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input id="ddd-napomena">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-ddd')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaDDD()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novi lijek -->
+<div class="modal-overlay" id="modal-novi-lijek">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💊 Nova nabava lijeka / vitamina</h3>
+      <button class="modal-close" onclick="closeModal('modal-novi-lijek')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum nabave</label>
+          <input id="lij-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Naziv preparata</label>
+          <input id="lij-naziv" placeholder="Naziv lijeka / vitamina">
+        </div>
+        <div class="form-group">
+          <label>Količina</label>
+          <input id="lij-kolicina" placeholder="npr. 10 bočica x 50ml">
+        </div>
+        <div class="form-group">
+          <label>Dobavljač</label>
+          <input id="lij-dobavljac" placeholder="Medica, Vetero, Genera...">
+        </div>
+        <div class="form-group">
+          <label>Broj računa</label>
+          <input id="lij-racun" placeholder="Broj računa">
+        </div>
+        <div class="form-group">
+          <label>Rok trajanja</label>
+          <input id="lij-rok" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena (indikacija, upute)</label>
+          <textarea id="lij-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-novi-lijek')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNoviLijek()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova suradnja -->
+<div class="modal-overlay" id="modal-nova-suradnja">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🤝 Nova suradnja</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-suradnja')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="sur-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Zoo vrt / ustanova</label>
+          <input id="sur-zoovrt" placeholder="Naziv Zoo vrta">
+        </div>
+        <div class="form-group">
+          <label>Tip suradnje</label>
+          <select id="sur-tip">
+            <option>Razmjena životinja</option>
+            <option>Stručna suradnja</option>
+            <option>Genetski program</option>
+            <option>Edukacija</option>
+            <option>Posudba</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kontakt osoba</label>
+          <input id="sur-kontakt" placeholder="Ime i prezime, titula">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Opis suradnje</label>
+          <textarea id="sur-opis" rows="3" placeholder="Detalji dogovora i aktivnosti..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="sur-status">
+            <option>U pregovorima</option>
+            <option>Aktivno</option>
+            <option>Završeno</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-suradnja')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaSuradnja()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit nastamba -->
+<div class="modal-overlay" id="modal-edit-nastamba">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Uredi nastambu</h3>
+      <button class="modal-close" onclick="closeModal('modal-edit-nastamba')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="nas-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Naziv</label>
+          <input id="nas-naziv">
+        </div>
+        <div class="form-group">
+          <label>Namjena (vrsta)</label>
+          <input id="nas-namjena">
+        </div>
+        <div class="form-group">
+          <label>Površina</label>
+          <input id="nas-povrsina">
+        </div>
+        <div class="form-group">
+          <label>Kapacitet (grla)</label>
+          <input id="nas-kapacitet" type="number">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="nas-status">
+            <option>Uredna</option>
+            <option>Potrebna sanacija</option>
+            <option>U obnovi</option>
+            <option>Zatvorena</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Zadnji pregled</label>
+          <input id="nas-pregled" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="nas-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-nastamba')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveEditNastamba()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova nastamba -->
+<div class="modal-overlay" id="modal-nova-nastamba">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🏠 Nova nastamba / ispust</h3>
+      <button class="modal-close" onclick="closeModal('modal-nova-nastamba')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Naziv</label>
+          <input id="nova-nas-naziv" placeholder="npr. Paddock C">
+        </div>
+        <div class="form-group">
+          <label>Namjena</label>
+          <input id="nova-nas-namjena" placeholder="Vrsta životinja">
+        </div>
+        <div class="form-group">
+          <label>Površina</label>
+          <input id="nova-nas-povrsina" placeholder="npr. 500 m²">
+        </div>
+        <div class="form-group">
+          <label>Kapacitet</label>
+          <input id="nova-nas-kapacitet" type="number" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="nova-nas-status">
+            <option>Uredna</option>
+            <option>Potrebna sanacija</option>
+            <option>U obnovi</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Napomena</label>
+          <textarea id="nova-nas-napomena" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nova-nastamba')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNovaNastamba()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novi vet nalaz -->
+<div class="modal-overlay" id="modal-novi-vet-nalaz">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔬 Novi veterinarski nalaz</h3>
+      <button class="modal-close" onclick="closeModal('modal-novi-vet-nalaz')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum</label>
+          <input id="vn-datum" type="date">
+        </div>
+        <div class="form-group">
+          <label>Vrsta pretrage</label>
+          <select id="vn-vrsta">
+            <option>Uginuće - obdukcija</option>
+            <option>Laboratorijska analiza</option>
+            <option>Serološki nalaz</option>
+            <option>Parazitološki nalaz</option>
+            <option>Bakteriološki nalaz</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Životinja / Uzorak</label>
+          <input id="vn-zivotinja" placeholder="Serijski br. ili opis uzorka">
+        </div>
+        <div class="form-group">
+          <label>Laboratorij</label>
+          <input id="vn-laboratorij" placeholder="Veterinarski zavod Split...">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Nalaz / Zaključak</label>
+          <textarea id="vn-nalaz" rows="3" placeholder="Detaljni opis nalaza..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Broj dokumenta</label>
+          <input id="vn-dokument" placeholder="VZS-2025-XXXX">
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input id="vn-napomena">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-novi-vet-nalaz')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveNoviVetNalaz()">💾 Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Close overlay on background click -->
+<script>
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+
+<script>
+function switchTab(el, showId) {
+  el.closest('.page').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  el.closest('.page').querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById(showId).style.display = '';
+}
+
+function populateNastambeOptions() {
+  // already using input for nastamba
+}
+</script>
+
+<script src="js/app.js"></script>
+</body>
+</html>
